@@ -22,8 +22,8 @@ set more off
 use "$data/X_final.dta"
 
 keep sido_nm sigungu_nm regioncode year 
-//bysort regioncode year (regioncode): keep if _n == 1
 
-tab year // 세종, 제주 제외 226개씩 
+duplicates drop 
+tab year // 1995~2022, 각 연도별 229개 
 
 save "$data/sigungu_code.dta", replace 
