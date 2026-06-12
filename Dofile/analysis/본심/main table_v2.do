@@ -195,6 +195,33 @@ esttab m* using "hetero.csv", ///
     b(%8.3f) se(%8.3f) ///
     star(* 0.10 ** 0.05 *** 0.01) ///
     label nogap 
+
+***************************** 군소정당 포함 *******************************
+est clear 
+xi: xtivreg2 SD_turnout  $fixed (X_SD2005=IV_SD2005)  if sample==1, ///
+cluster(regioncode) robust first fe
+est store m1
+
+xi: xtivreg2 SD_conserv2_p $fixed (X_SD2005=IV_SD2005) if sample==1, ///
+cluster(regioncode) robust first fe 
+est store m2
+
+xi: xtivreg2 SD_conserv2_p $fixed $control (X_SD2005=IV_SD2005) if sample==1, ///
+cluster(regioncode) robust first fe 
+est store m3 
+
+xi: xtivreg2 SD_conserv2_p $fixed (X_SD2005=IV_SD2005) if sample==1&dum_competitive2==1, ///
+cluster(regioncode) robust first fe 
+est store m4  // 군소정당 포함 + competitive region만 하면 안나옴 
+
+xi: xtivreg2 SD_conserv2_p $fixed $control (X_SD2005=IV_SD2005) if sample==1&dum_competitive2==1, ///
+cluster(regioncode) robust first fe 
+est store m5  // 군소정당 포함 + competitive region만 하면 안나옴 
+
+esttab m*, stats(N r2 cdf widstat arf arfp, fmt(0 3)) ///
+    b(%8.3f) se(%8.3f) ///
+    star(* 0.10 ** 0.05 *** 0.01) ///
+    label nogap 
 	
 /*
 ***************************** Robustness check ****************************
