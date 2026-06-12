@@ -9,6 +9,7 @@ clear all
 	global interim "${main}/Data interim"
 	global final "${main}/Data final"
 	global prof_raw "${main}/Data raw/professor_raw"	
+	global output "${main}/Output"
 	/*
 	global ifr "${main}/Data raw/IFR"
 	global kepco  "${main}/Data raw/KEPCO"
@@ -22,17 +23,18 @@ global fixed i.year
 global control aged_share college_share 
 global additional immi_share manu_share 
 
-gen sample= (year>=2007 & year<=2017)
+replace sample = (year>=2007 & year<=2017)
 *******************************************************************************
 * controlling for pretrend 용 변수 
 * SD pretrend: 각 코호트의 직전 SD값 (bysort로 lag)
 foreach v in SD_conserv1_p SD_conserv2_p SD_turnout {
+    cap drop pre_`v'
     bysort regioncode (year): gen pre_`v' = `v'[_n-1]
     label variable pre_`v' "Pretrend `v' for SD (prev cohort SD)"
 }
 
 
-cd "$main/Output/table/0517"
+cd "$output/figure/0607"
 ************************** Pretrend check ******************************************
 reg pre_SD_turnout IV_SD2005 if year==2007, cluster(regioncode)
 local b1 : display %6.3f _b[IV_SD2005]
@@ -57,7 +59,7 @@ twoway (scatter pre_SD_turnout IV_SD2005 if year==2007, msymbol(Oh) mcolor(navy%
          xtitle("Change in robot exposure") ytitle("{&Delta} Turnout, 02{&rarr}07") ///
          text(`ylo1' `xhi' "coeff=`b1'" "p-value=`p1'", size(small) place(nw)) ///
          graphregion(color(white)) bgcolor(white)
-graph export "$main/Output/figure/scatter_pre_turnout.png", replace width(2400)
+graph export "scatter_pre_turnout.png", replace width(2400)
 
 twoway (scatter pre_SD_conserv1_p IV_SD2005 if year==2007, msymbol(Oh) mcolor(navy%60) mlwidth(vthin)) ///
        (lfit    pre_SD_conserv1_p IV_SD2005 if year==2007, lcolor(black) lwidth(medthin)) ///
@@ -65,7 +67,7 @@ twoway (scatter pre_SD_conserv1_p IV_SD2005 if year==2007, msymbol(Oh) mcolor(na
          xtitle("Change in robot exposure") ytitle("{&Delta} Conserv. Vote, 02{&rarr}07") ///
          text(`ylo2' `xhi' "coeff=`b2'" "p-value=`p2'", size(small) place(nw)) ///
          graphregion(color(white)) bgcolor(white)
-graph export "$main/Output/figure/scatter_pre_conserv.png", replace width(2400)
+graph export "scatter_pre_conserv.png", replace width(2400)
 
 ************************** Pretrend check ******************************************
 xtreg X_SD2005 IV_SD2005 $fixed $control if sample==1 , cluster(regioncode) fe 
