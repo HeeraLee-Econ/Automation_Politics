@@ -33,7 +33,7 @@ append using "$interim/UNIDO/sgp_empl.dta" //. 2005~
 
 * merge with industry code 
 merge m:1 newindcode using "$interim/newindcode.dta"
- 
+
 br if _merge!=3 // All industries, Metal unspecified 
 keep if _merge==3 
 drop _merge 
