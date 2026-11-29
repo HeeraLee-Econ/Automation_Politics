@@ -136,8 +136,8 @@ The following raw data sources are used. Raw data files are **not included** in 
 | NEC election results | Precinct-level presidential election results, 1992–2022 | [National Election Commission statistics](https://info.nec.go.kr) |
 | IFR robot stock | Industry-level operational robot stock by country | [International Federation of Robotics](https://ifr.org) (subscription required) |
 | COE employment | Korean establishment-level employment by county and industry (사업체조사) | [Statistics Korea (KOSIS)](https://kosis.kr) |
-| Singapore DOS employment | Singapore non-manufacturing industry employment | [Singapore Department of Statistics](https://www.singstat.gov.sg) |
-| UNIDO Singapore manufacturing | Singapore manufacturing employment by ISIC industry | [UNIDO INDSTAT](https://stat.unido.org) |
+| Singapore DOS employment | Singapore non-manufacturing industry employment; 2005 values used to normalize the shift-share IV | [Singapore Department of Statistics](https://www.singstat.gov.sg) |
+| UNIDO Singapore manufacturing | Singapore manufacturing employment by ISIC industry; 2005 values used to normalize the shift-share IV | [UNIDO INDSTAT](https://stat.unido.org) |
 | KOSIS demographics | County-level age structure and education, 2000–2022 | [Statistics Korea (KOSIS)](https://kosis.kr) |
 | Net migration | Annual net in-migration by county | [Statistics Korea (KOSIS)](https://kosis.kr) |
 | Immigration | Foreign resident stock by county | [Statistics Korea (KOSIS)](https://kosis.kr) |
