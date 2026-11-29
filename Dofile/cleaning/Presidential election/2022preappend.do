@@ -5,7 +5,7 @@
 *          results (2022, 20th election) from NEC Excel files;
 *          standardize to 2022 county boundaries; output county-level
 *          vote counts
-* Input  : Data raw/대선_개표/2022/ (NEC Excel files by province)
+* Input  : Data raw/President_raw/2022/ (NEC Excel files by province)
 * Output : Data cleaned/2022president_clean.dta
 * Author : Heera Lee
 * Updated: 2026-11-30
@@ -18,7 +18,7 @@ global interim "${main}/Data interim"
 
 local yr   2022
 local elec 20
-local in   "$main/Data raw/대선_개표/`yr'"
+local in   "$main/Data raw/President_raw/`yr'"
 local out  "$interim/대선_개표/`yr'"
 
 **********************************************************************
