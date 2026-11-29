@@ -148,3 +148,4 @@ The following raw data sources are used. Raw data files are **not included** in 
 
 Heera Lee — M.A. in Economics, Sungkyunkwan University (2026)
 GitHub: [HeeraLee-Econ](https://github.com/HeeraLee-Econ)
+Email: [heera1908@g.skku.edu]
