@@ -40,7 +40,7 @@ MASTER_thesis/
 │   │   │   ├── append_sgp_emp.do
 │   │   │   └── merge_robotemp.do
 │   │   ├── Control/                 # Control variables
-│   │   │   ├── clean_demoshaere.do
+│   │   │   ├── clean_demoshare.do
 │   │   │   ├── clean_immi.do
 │   │   │   ├── clean_manu.do
 │   │   │   └── clean_netmigra.do
@@ -92,7 +92,7 @@ Dofile/Cleaning/Robot/merge_robotemp.do
 
 **Step 4 — Control variables**
 ```
-Dofile/Cleaning/Control/clean_demoshaere.do
+Dofile/Cleaning/Control/clean_demoshare.do
 Dofile/Cleaning/Control/clean_immi.do
 Dofile/Cleaning/Control/clean_manu.do
 Dofile/Cleaning/Control/clean_netmigra.do
@@ -134,10 +134,10 @@ The following raw data sources are used. Raw data files are **not included** in 
 | Dataset | Description | Source |
 |---|---|---|
 | NEC election results | Precinct-level presidential election results, 1992–2022 | [National Election Commission statistics](https://info.nec.go.kr) |
-| IFR robot stock | Industry-level operational robot stock by country, 1993–2022 | [International Federation of Robotics](https://ifr.org/ifr-operational-robot-stock) (subscription required) |
-| COE employment | Korean establishment-level employment by county and industry, 1993–2022 | [Statistics Korea (KOSIS)](https://kosis.kr), Survey on the Status of Enterprises (사업체 노동력조사) |
-| Singapore DOS employment | Singapore industry employment, 1993–2022 | [Singapore Department of Statistics](https://www.singstat.gov.sg) |
-| UNIDO Singapore manufacturing | Singapore manufacturing value added by ISIC industry | [UNIDO INDSTAT](https://stat.unido.org) |
+| IFR robot stock | Industry-level operational robot stock by country | [International Federation of Robotics](https://ifr.org) (subscription required) |
+| COE employment | Korean establishment-level employment by county and industry (사업체조사) | [Statistics Korea (KOSIS)](https://kosis.kr) |
+| Singapore DOS employment | Singapore non-manufacturing industry employment | [Singapore Department of Statistics](https://www.singstat.gov.sg) |
+| UNIDO Singapore manufacturing | Singapore manufacturing employment by ISIC industry | [UNIDO INDSTAT](https://stat.unido.org) |
 | KOSIS demographics | County-level age structure and education, 2000–2022 | [Statistics Korea (KOSIS)](https://kosis.kr) |
 | Net migration | Annual net in-migration by county | [Statistics Korea (KOSIS)](https://kosis.kr) |
 | Immigration | Foreign resident stock by county | [Statistics Korea (KOSIS)](https://kosis.kr) |
