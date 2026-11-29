@@ -9,7 +9,7 @@ Replication code for:
 
 ## Overview
 
-This repository replicates all tables and figures in the paper. The paper studies how robot exposure affects voter turnout and conservative two-party vote share across 227 Korean counties (si-gun-gu, excluding Jeju and Seogwipo), using three stacked short-difference periods (2007–2012, 2012–2017, 2017–2022) for N = 681 county–cohort observations.
+This repository replicates all tables and figures in the paper. The paper studies how robot exposure affects voter turnout and conservative two-party vote share across 227 Korean counties (si-gun-gu, excluding Jeju and Seogwipo), using three stacked first-difference periods (2007–2012, 2012–2017, 2017–2022) for N = 681 county–cohort observations.
 
 **Treatment:** change in robot exposure (robots per 1,000 workers), constructed as a shift-share using 2005 Korean employment shares and Korean IFR industry robot changes.
 
@@ -108,7 +108,7 @@ Dofile/Cleaning/merge_FINAL.do
 Dofile/Analysis/main table.do        # Tables 1–3
 Dofile/Analysis/robust.do            # Tables A1–A3
 Dofile/Analysis/figure_industry.do   # Industry employment share figure
-Dofile/Analysis/figure_map.do        # Choropleth map figures
+Dofile/Analysis/figure_map.do        # Map figures
 ```
 
 ---
