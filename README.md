@@ -133,7 +133,7 @@ The following raw data sources are used. Raw data files are **not included** in 
 
 | Dataset | Description | Source |
 |---|---|---|
-| NEC election results | Precinct-level presidential election results, 1992–2022 | [National Election Commission statistics](https://info.nec.go.kr) |
+| NEC election results | Precinct-level presidential election results, 1992–2022 | [National Election Commission statistics](https://info.nec.go.kr) (선거관리위원회) |
 | IFR robot stock | Industry-level operational robot stock by country | [International Federation of Robotics](https://ifr.org) (subscription required) |
 | COE employment | Korean establishment-level employment by county and industry (사업체조사) | [Statistics Korea (KOSIS)](https://kosis.kr) |
 | Singapore DOS employment | Singapore non-manufacturing industry employment; 2005 values used to normalize the shift-share IV | [Singapore Department of Statistics](https://www.singstat.gov.sg) |
