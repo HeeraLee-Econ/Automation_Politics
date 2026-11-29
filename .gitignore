@@ -16,3 +16,4 @@ Dofile/*.smcl
 
 Dofile/Inbox/
 Dofile/cleaning/Inbox/
+Dofile/Cleaning/Inbox/

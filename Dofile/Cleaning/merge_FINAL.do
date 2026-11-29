@@ -1,63 +1,68 @@
-**********************************************************************  
-* Robot and automation
-* Singapore Employment Statistics clean do-file
-**********************************************************************
+***********************************************************************
+* Automation and Political Behavior
+* File   : merge_FINAL.do
+* Purpose: Merge all cleaned data sources (outcome Y, treatment X,
+*          manufacturing X version, control variables) into the
+*          final panel dataset used in all regressions
+* Input  : Data cleaned/X_final.dta, Y_final.dta, X_final_mfg.dta,
+*          Data cleaned/demoshare_control.dta, immi_control.dta,
+*          manu_control.dta, migration_control.dta
+* Output : Data final/Final_president.dta
+* Author : Heera Lee
+* Updated: 2026-11-29
+***********************************************************************
 clear all
 
-	global main "/Users/ihuila/Research/MASTER_thesis"
-	global data "${main}/Data cleaned"
-	global interim "${main}/Data interim"
-	global final "${main}/Data final"
-	global prof_raw "${main}/Data raw/professor_raw"	
-	/*
-	global ifr "${main}/Data raw/IFR"
-	global kepco  "${main}/Data raw/KEPCO"
-	global oarlr "${main}/Data raw/OARLR"
-	global singapore "${main}/Data raw/Singapore"
-	*/
-*******************************************************************************
-****** Control variable (merge)
+* ===== Set project root path =====
+* Update this to your project directory before running
+global main "/ENTER_YOUR_PROJECT_PATH"
+global data "${main}/Data cleaned"
+global interim "${main}/Data interim"
+global final "${main}/Data final"
+
+* ===== 1. Build control variable file =====
 use "$data/demoshare_control.dta"
 
 merge m:1 regioncode year using "$data/immi_control.dta"
-drop _merge 
+drop _merge
 
 merge m:1 regioncode year using "$data/manu_control.dta"
-tab year if _merge!=3 
-keep if _merge==3 
-drop _merge 
+tab year if _merge != 3
+keep if _merge == 3
+drop _merge
 tab year
 
 merge m:1 regioncode year using "$data/migration_control.dta"
-tab year if _merge==2 // 2000~2006년도 + 2007년 이후 (제주도 관측치 2개씩)
-keep if _merge==3 
-drop _merge 
+tab year if _merge == 2  // years outside sample range (pre-2000) + 2 Jeju obs per year after 2007
+keep if _merge == 3
+drop _merge
 
-tab year 
+tab year
+save "$data/control_clean.dta", replace
 
-save "$data/control_clean.dta", replace 
-*******************************************************************************
-use "$data/X_final.dta", clear 
+* ===== 2. Merge treatment (X), outcome (Y), and controls =====
+use "$data/X_final.dta", clear
 
 merge m:1 regioncode year using "$data/Y_final.dta"
-drop _merge // _merge==1, _merge==2 일단 살리기 
+drop _merge
 
+* Manufacturing-only robot exposure variable
 merge m:1 regioncode year using "$data/X_final_mfg.dta"
-tab year if _merge==1 
-drop _merge 
+tab year if _merge == 1
+drop _merge
 
 merge m:1 regioncode year using "$data/control_clean.dta"
-tab year if _merge ==2 
-tab year if _merge ==1
+tab year if _merge == 2
+tab year if _merge == 1
 
-keep if _merge==3 | _merge==1 
+keep if _merge == 3 | _merge == 1
 drop _merge
-tab year // 불균형패널 
+tab year  // unbalanced panel before sample restriction
 
-drop if sido_nm== "제주특별자치도"
-tab year 
+* ===== 3. Sample restriction: exclude Jeju =====
+* Jeju and Seogwipo are excluded throughout — no IFR robot data coverage
+drop if sido_nm == "제주특별자치도"
+tab year
 
-// Final 
-// 제주도 제외 227개 지역 * 1997, 2002, 2007, 2012, 2017, 2022 
-
-save "$final/Final_president.dta", replace 
+* Final panel: 227 counties (si-gun-gu) × 1997, 2002, 2007, 2012, 2017, 2022
+save "$final/Final_president.dta", replace

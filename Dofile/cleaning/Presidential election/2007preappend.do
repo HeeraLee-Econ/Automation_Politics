@@ -1,10 +1,18 @@
-**********************************************************************
-* 대선 정치
-* 2007 대통령선거 (17대) 개표결과 정리
-**********************************************************************
+***********************************************************************
+* Automation and Political Behavior
+* File   : 2007preappend.do
+* Purpose: Import and clean raw precinct-level presidential election
+*          results (2007, 17th election) from NEC Excel files;
+*          standardize to 2022 county boundaries; output county-level
+*          vote counts
+* Input  : Data raw/대선_개표/2007/ (NEC Excel files by province)
+* Output : Data cleaned/2007president_clean.dta
+* Author : Heera Lee
+* Updated: 2026-11-30
+***********************************************************************
 clear all
 
-global main   "/Users/ihuila/Research/MASTER_thesis"
+global main   "/ENTER_YOUR_PROJECT_PATH"
 global data   "${main}/Data cleaned"
 global interim "${main}/Data interim"
 
@@ -14,7 +22,7 @@ local in   "$main/Data raw/대선_개표/`yr'"
 local out  "$interim/대선_개표/`yr'"
 
 **********************************************************************
-* STEP 1: 시도별 Excel → dta 저장
+* STEP 1: Import Excel files by province (NEC source)
 **********************************************************************
 local files `" "강원도" "경기도" "경상남도" "경상북도" "광주광역시" "대구광역시" "대전광역시" "부산광역시" "서울특별시" "울산광역시" "인천광역시" "전라남도" "전라북도" "제주특별자치도" "충청남도" "충청북도" "'
 
@@ -36,7 +44,7 @@ foreach region of local files {
 save "`out'/preappend.dta", replace
 
 **********************************************************************
-* STEP 3: 열 정리 및 변수명 부여
+* STEP 3: Clean columns and rename variables
 **********************************************************************
 use "`out'/preappend.dta", clear
 
@@ -60,16 +68,16 @@ drop Q
 
 order sido_nm sigungu_nm
 
-* 문자열 앞뒤 공백 제거
+* Trim leading/trailing whitespace from string variables
 ds, has(type string)
 foreach var of varlist `r(varlist)' {
     replace `var' = ustrtrim(`var') if !missing(`var')
 }
 
-* 헤더/푸터 행 제거
+* Drop header/footer rows
 drop if sigungu_nm == "" | inlist(sigungu_nm, "합계", "구시군명", "시도명")
 
-* 깨진 문자 처리
+* Fix corrupted characters in county names
 gen _clean = ustrregexra(sigungu_nm, "[^가-힣a-zA-Z0-9]", "")
 replace sigungu_nm = _clean + "시" if sigungu_nm != _clean
 drop _clean
@@ -78,53 +86,58 @@ local varlist 선거인수 투표수 대통합민주신당 한나라당 민주�
 destring `varlist', replace ignore(",")
 
 **********************************************************************
-* STEP 4: 시군구명 정규화
+* STEP 4: Standardize county/district names
 **********************************************************************
 gen is_metro = regexm(sido_nm, "광역시|특별시|특별자치시")
 
+* Province: strip sub-district suffix from city names (e.g. 부천시원미구 → 부천시)
 replace sigungu_nm = ustrregexra(sigungu_nm, "([가-힣]+시)[가-힣]+구$", "$1") ///
     if !is_metro & regexm(sigungu_nm, "[가-힣]+시[가-힣]+구$")
+
+* Metro city: strip city suffix from district names
 replace sigungu_nm = ustrregexra(sigungu_nm, "([가-힣]+구)[가-힣]+시$", "$1") ///
     if is_metro & regexm(sigungu_nm, "[가-힣]+구[가-힣]+시$")
+
+* Strip city suffix from county names
 replace sigungu_nm = ustrregexra(sigungu_nm, "([가-힣]+군)[가-힣]+시$", "$1") ///
     if regexm(sigungu_nm, "[가-힣]+군[가-힣]+시$")
 drop is_metro
 
 **********************************************************************
-* STEP 5: 1차 collapse → 시군구 단위
+* STEP 5: First collapse to county level
 **********************************************************************
 collapse (sum) `varlist', by(sido_nm sigungu_nm)
 
 **********************************************************************
-* STEP 6: 행정구역 변경 처리
+* STEP 6: Handle administrative boundary changes
 **********************************************************************
-* ── 공통 ─────────────────────────────────────────────────────────────
+* ── Common across years ──────────────────────────────────────────────
 replace sigungu_nm = "미추홀구" if sido_nm=="인천광역시" & sigungu_nm=="남구"
 
 replace sigungu_nm = "세종특별자치시" if sigungu_nm == "연기군"
-replace sido_nm = "세종특별자치시" if sigungu_nm=="세종특별자치시" 
+replace sido_nm = "세종특별자치시" if sigungu_nm=="세종특별자치시"
 
 replace sigungu_nm = "여주시"   if sido_nm=="경기도" & sigungu_nm=="여주군"
 
-* ── 창원시 통합: 마산시 + 진해시 → 창원시
+* ── Changwon merger: Masan-si + Jinhae-si → Changwon-si (2010)
 replace sigungu_nm = "창원시" if inlist(sigungu_nm, "마산시", "진해시")
 
-* ── 청주시 통합: 청원군 → 청주시
+* ── Cheongju merger: Cheongwon-gun → Cheongju-si (2014)
 replace sigungu_nm = "청주시" if sigungu_nm == "청원군"
 
-* ── 군 → 시 명칭 변경
+* ── County-to-city reclassifications
 replace sigungu_nm = "당진시" if sigungu_nm == "당진군"
 
 **********************************************************************
-* STEP 7: 2차 collapse (통합 후)
+* STEP 7: Second collapse after consolidation
 **********************************************************************
 collapse (sum) `varlist', by(sido_nm sigungu_nm)
 
 **********************************************************************
-* STEP 8: 저장
+* STEP 8: Save
 **********************************************************************
 gen year = `yr'
-tab year  // 229 
+tab year  // 229 counties
 
 keep year sido_nm sigungu_nm `varlist'
 isid sido_nm sigungu_nm

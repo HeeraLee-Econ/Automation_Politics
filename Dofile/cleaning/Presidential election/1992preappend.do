@@ -1,21 +1,30 @@
-**********************************************************************
-* 대선 정치
-* 1992 대통령선거 (14대) 개표결과 정리
-**********************************************************************
+***********************************************************************
+* Automation and Political Behavior
+* File   : 1992preappend.do
+* Purpose: Import and clean raw precinct-level presidential election
+*          results (1992, 14th election) from NEC Excel files;
+*          standardize to 2022 county boundaries; output county-level
+*          vote counts
+* Input  : Data raw/대선_개표/1992/ (NEC Excel files by province)
+* Output : Data cleaned/1992president_clean.dta
+* Author : Heera Lee
+* Updated: 2026-11-30
+***********************************************************************
 clear all
 
-global main   "/Users/ihuila/Research/MASTER_thesis"
+global main   "/ENTER_YOUR_PROJECT_PATH"
 global data   "${main}/Data cleaned"
 global interim "${main}/Data interim"
 
-local yr   1992 
+local yr   1992
 local elec 14
 local in   "$main/Data raw/대선_개표/`yr'"
 local out  "$interim/대선_개표/`yr'"
 
 **********************************************************************
-* STEP 1: 시도별 Excel → dta 저장
+* STEP 1: Import Excel files by province (NEC source)
 **********************************************************************
+* 1992 files use abbreviated province names (e.g. "강원" not "강원도")
 local files    `" "강원" "경기" "경남" "경북" "광주" "대구" "대전" "부산" "서울" "인천" "전남" "전북" "제주" "충남" "충북" "'
 local sidonames `" "강원도" "경기도" "경상남도" "경상북도" "광주광역시" "대구광역시" "대전광역시" "부산광역시" "서울특별시" "인천광역시" "전라남도" "전라북도" "제주특별자치도" "충청남도" "충청북도" "'
 
@@ -40,20 +49,20 @@ foreach region of local files {
 save "`out'/preappend.dta", replace
 
 **********************************************************************
-* STEP 3: 열 정리 및 변수명 부여
+* STEP 3: Clean columns and rename variables
 **********************************************************************
 use "`out'/preappend.dta", clear
 
 ren 중앙선거관리위원회선거통계시스템 sigungu_nm
 ren B 선거인수
 ren C 투표수
-ren D 민주자유당 
-ren E 민주당 
-ren F 통일국민당 
-ren G 신정당 
-ren H 대한정의당 
-ren I 무소속김옥선 
-ren J 무소속백기완 
+ren D 민주자유당
+ren E 민주당
+ren F 통일국민당
+ren G 신정당
+ren H 대한정의당
+ren I 무소속김옥선
+ren J 무소속백기완
 ren K 유효투표수
 ren L 무효투표
 ren M 기권
@@ -61,21 +70,21 @@ drop N
 
 order sido_nm sigungu_nm
 
-* 문자열 앞뒤 공백 제거
+* Trim leading/trailing whitespace from string variables
 ds, has(type string)
 foreach var of varlist `r(varlist)' {
     replace `var' = ustrtrim(`var') if !missing(`var')
 }
 
-* 헤더/푸터 행 제거
+* Drop header/footer rows
 drop if sigungu_nm == "" | inlist(sigungu_nm, "합계", "구시군명", "시도명")
 
-* 깨진 문자 처리
+* Fix corrupted characters in county names
 gen _clean = ustrregexra(sigungu_nm, "[^가-힣a-zA-Z0-9]", "")
 replace sigungu_nm = _clean + "시" if sigungu_nm != _clean
 drop _clean
 
-* 갑/을/병/정 제거 (선거구 분할 표기)
+* Remove district subdivision suffixes (갑/을/병/정)
 replace sigungu_nm = ustrregexra(sigungu_nm, "[갑을병정]$", "") ///
     if regexm(sigungu_nm, "[갑을병정]$")
 
@@ -83,41 +92,41 @@ local varlist 선거인수 투표수 민주자유당 민주당 통일국민당 �
 destring `varlist', replace ignore(",")
 
 **********************************************************************
-* STEP 4: 시군구명 정규화
+* STEP 4: Standardize county/district names
 **********************************************************************
-* 울산시 -> 울산광역시  
+* Reclassify Ulsan-si sub-districts from Gyeongnam to Ulsan Metropolitan City
 replace sido_nm = "울산광역시" if sido_nm=="경상남도" & sigungu_nm=="울산시중구"
 replace sido_nm = "울산광역시" if sido_nm=="경상남도" & sigungu_nm=="울산시남구"
 replace sido_nm = "울산광역시" if sido_nm=="경상남도" & sigungu_nm=="울산시동구"
 
 gen is_metro = regexm(sido_nm, "광역시|특별시|특별자치시")
 
-* 일반도 시+구 → 시 (예: 부천시원미구 → 부천시)
+* Province: strip sub-district suffix from city names (e.g. 부천시원미구 → 부천시)
 replace sigungu_nm = ustrregexra(sigungu_nm, "([가-힣]+시)[가-힣]+구$", "$1") ///
     if !is_metro & regexm(sigungu_nm, "[가-힣]+시[가-힣]+구$")
 
-* 광역시 구+시 → 구
+* Metro city: strip city suffix from district names
 replace sigungu_nm = ustrregexra(sigungu_nm, "([가-힣]+구)[가-힣]+시$", "$1") ///
     if is_metro & regexm(sigungu_nm, "[가-힣]+구[가-힣]+시$")
 
-* 군+시 → 군
+* Strip city suffix from county names
 replace sigungu_nm = ustrregexra(sigungu_nm, "([가-힣]+군)[가-힣]+시$", "$1") ///
     if regexm(sigungu_nm, "[가-힣]+군[가-힣]+시$")
 
 drop is_metro
 
-* 수동 보정
+* Manual corrections
 // replace sigungu_nm = "중구" if sido_nm=="서울특별시" & sigungu_nm=="중구서울시"
 
 **********************************************************************
-* STEP 5: 1차 collapse → 시군구 단위
+* STEP 5: First collapse to county level
 **********************************************************************
 collapse (sum) `varlist', by(sido_nm sigungu_nm)
 
 **********************************************************************
-* STEP 6: 행정구역 변경 처리
+* STEP 6: Handle administrative boundary changes
 **********************************************************************
-* ── 공통 ─────────────────────────────────────────────────────────────
+* ── Common across years ──────────────────────────────────────────────
 replace sigungu_nm = "미추홀구" if sido_nm=="인천광역시" & sigungu_nm=="남구"
 
 replace sigungu_nm = "세종특별자치시" if sigungu_nm == "연기군"
@@ -125,27 +134,27 @@ replace sido_nm = "세종특별자치시" if sigungu_nm=="세종특별자치시"
 
 replace sigungu_nm = "여주시"   if sido_nm=="경기도" & sigungu_nm=="여주군"
 
-* ── 창원시 통합: 마산시 + 진해시 + 창원군 → 창원시
+* ── Changwon merger: Masan-si + Jinhae-si + Changwon-gun → Changwon-si (2010)
 replace sigungu_nm = "창원시" if inlist(sigungu_nm, "마산시", "진해시", "창원군")
 
-* ── 청주시 통합: 청원군 → 청주시
+* ── Cheongju merger: Cheongwon-gun → Cheongju-si (2014)
 replace sigungu_nm = "청주시" if sigungu_nm == "청원군"
 
-* ── 여수시 통합: 여천군 + 여천시 → 여수시
+* ── Yeosu merger: Yeocheon-gun + Yeocheon-si → Yeosu-si (1998)
 replace sigungu_nm = "여수시" if inlist(sigungu_nm, "여천군", "여천시")
 
-* ── 평택시 통합: 평택군 + 송탄시 → 평택시
+* ── Pyeongtaek merger: Pyeongtaek-gun + Songtan-si → Pyeongtaek-si (1995)
 replace sigungu_nm = "평택시" if inlist(sigungu_nm, "평택군", "송탄시")
 
-* ── 제주: 남제주군 → 서귀포시, 북제주군 → 제주시
+* ── Jeju restructuring: Namjeju-gun → Seogwipo-si, Bukjeju-gun → Jeju-si (2006)
 replace sigungu_nm = "서귀포시" if sigungu_nm == "남제주군"
 replace sigungu_nm = "제주시"   if sigungu_nm == "북제주군"
 
-* 동광양시, 광양군 -> 광양시
+* Gwangyang-si: 동광양시 and 광양군 merged into 광양시 (1995)
 replace sigungu_nm="광양시" if sigungu_nm=="동광양시"
 replace sigungu_nm="광양시" if sigungu_nm=="광양군"
 
-* ── 군 → 시 명칭 변경 (동일 명칭의 기존 시가 없는 경우)
+* ── County-to-city reclassifications (no existing city of same name)
 foreach pair in "당진군:당진시" "김포군:김포시" "화성군:화성시" "안성군:안성시" ///
                 "광주군:광주시" "양주군:양주시" "포천군:포천시" ///
                 "남양주군:남양주시" "용인군:용인시" "이천군:이천시" "파주군:파주시" ///
@@ -155,10 +164,10 @@ foreach pair in "당진군:당진시" "김포군:김포시" "화성군:화성시
     replace sigungu_nm = "`new'" if sigungu_nm == "`old'"
 }
 
-* 미금시 → 남양주시 (남양주군과 통합되어 남양주시로 신설)
+* Migeum-si → Namyangju-si (merged with Namyangju-gun to form new city, 1995)
 replace sigungu_nm = "남양주시" if sigungu_nm == "미금시"
 
-* ── 1995년 행정구역 통합: 군 → 동일 명칭의 기존 시로 흡수
+* ── 1995 consolidation: county absorbed into city of same name
 foreach pair in "명주군:강릉시" "삼척군:삼척시" "원주군:원주시" "춘천군:춘천시" ///
                 "김해군:김해시" "밀양군:밀양시" "진양군:진주시" ///
                 "경산군:경산시" "경주군:경주시" "금릉군:김천시" "상주군:상주시" ///
@@ -171,7 +180,7 @@ foreach pair in "명주군:강릉시" "삼척군:삼척시" "원주군:원주시
     replace sigungu_nm = "`new'" if sigungu_nm == "`old'"
 }
 
-* ── 1995년 행정구역 통합: 두 단위가 합쳐져 새 시로 신설
+* ── 1995 mergers: two units combined into a new city
 replace sigungu_nm = "거제시" if inlist(sigungu_nm, "거제군", "장승포시")
 replace sigungu_nm = "사천시" if inlist(sigungu_nm, "사천군", "삼천포시")
 replace sigungu_nm = "통영시" if inlist(sigungu_nm, "충무시", "통영군")
@@ -181,31 +190,31 @@ replace sigungu_nm = "정읍시" if inlist(sigungu_nm, "정읍군", "정주시")
 replace sigungu_nm = "보령시" if inlist(sigungu_nm, "대천시", "보령군")
 replace sigungu_nm = "아산시" if inlist(sigungu_nm, "아산군", "온양시")
 
-* ── 1995년 시도 변경: 경기도 → 인천광역시 편입
+* ── 1995 province transfers: Gyeonggi-do → Incheon Metro City
 replace sido_nm = "인천광역시" if sido_nm=="경기도" & sigungu_nm=="강화군"
 replace sido_nm = "인천광역시" if sido_nm=="경기도" & sigungu_nm=="옹진군"
 
-* ── 1995년 시도 변경: 경상북도 달성군 → 대구광역시 편입
+* ── 1995 province transfer: Dalseong-gun from N. Gyeongsang → Daegu Metro City
 replace sido_nm = "대구광역시" if sido_nm=="경상북도" & sigungu_nm=="달성군"
 
-* ── 1997년 울산광역시 승격: 경상남도 울산군 → 울산광역시 울주군
+* ── 1997 Ulsan Metro City elevation: Ulsan-gun (Gyeongnam) → Ulju-gun (Ulsan)
 replace sigungu_nm = "울주군"    if sido_nm=="경상남도" & sigungu_nm=="울산군"
 replace sido_nm    = "울산광역시" if sido_nm=="경상남도" & sigungu_nm=="울주군"
 
-* ── 울산시중구/남구/동구 → 울산광역시 중구/남구/동구 (구명 정리)
+* ── Clean Ulsan district names (strip city prefix)
 replace sigungu_nm = "남구" if sido_nm=="울산광역시" & sigungu_nm=="울산시남구"
 replace sigungu_nm = "동구" if sido_nm=="울산광역시" & sigungu_nm=="울산시동구"
 replace sigungu_nm = "중구" if sido_nm=="울산광역시" & sigungu_nm=="울산시중구"
 
 **********************************************************************
-* STEP 7: 2차 collapse (통합 후)
+* STEP 7: Second collapse after consolidation
 **********************************************************************
 collapse (sum) `varlist', by(sido_nm sigungu_nm)
 
 **********************************************************************
-* STEP 8: 시군구 분리 (1995~97년 신설 구·군 처리, 1/2 균등 분리 가정)
+* STEP 8: Split newly created districts (1992 data predates many 1995–97 splits)
 **********************************************************************
-* 인천 북구 → 부평구 + 계양구 (북구는 소멸)
+* Incheon Buk-gu → Bupyeong-gu + Gyeyang-gu (Buk-gu dissolved 1995)
 foreach var of local varlist {
     replace `var' = `var' / 2 if sido_nm=="인천광역시" & sigungu_nm=="북구"
 }
@@ -215,7 +224,7 @@ replace sigungu_nm = "부평구" if _seq==1 & sido_nm=="인천광역시" & sigun
 replace sigungu_nm = "계양구" if _seq==2 & sido_nm=="인천광역시" & sigungu_nm=="북구"
 drop _seq
 
-* spec 형식: "기존시도:기존시군구:신설시도:신설시군구" (기존 단위를 1/2씩 분리하여 신설)
+* Format: "old_sido:old_sigungu:new_sido:new_sigungu" (split original 50/50 to form new unit)
 foreach spec in ///
     "충청북도:괴산군:충청북도:증평군" ///
     "충청남도:논산시:충청남도:계룡시" ///
@@ -247,10 +256,10 @@ foreach spec in ///
 }
 
 **********************************************************************
-* STEP 9: 저장
+* STEP 9: Save
 **********************************************************************
 gen year = `yr'
-tab year  
+tab year
 
 keep year sido_nm sigungu_nm `varlist'
 
