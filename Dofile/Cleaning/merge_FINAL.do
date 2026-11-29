@@ -2,9 +2,9 @@
 * Automation and Political Behavior
 * File   : merge_FINAL.do
 * Purpose: Merge all cleaned data sources (outcome Y, treatment X,
-*          manufacturing X version, control variables) into the
-*          final panel dataset used in all regressions
-* Input  : Data cleaned/X_final.dta, Y_final.dta, X_final_mfg.dta,
+*          and control variables) into the final panel dataset used
+*          in all regressions
+* Input  : Data cleaned/X_final.dta, Y_final.dta,
 *          Data cleaned/demoshare_control.dta, immi_control.dta,
 *          manu_control.dta, migration_control.dta
 * Output : Data final/Final_president.dta
