@@ -15,9 +15,12 @@ clear all
 * ===== Set project root path =====
 * Update this to your project directory before running
 global main "/ENTER_YOUR_PROJECT_PATH"
-global data "${main}/Data cleaned"
+global data    "${main}/Data cleaned"
 global interim "${main}/Data interim"
-global final "${main}/Data final"
+global final   "${main}/Data final"
+global table   "${main}/Output/Table"
+global figure  "${main}/Output/Figure"
+global log     "${main}/Output/Log"
 
 * ===== 1. Load final panel and define globals =====
 use "$final/Final_president.dta"
@@ -62,15 +65,14 @@ bysort regioncode: egen high_migra = max(high_temp)
 drop high_temp
 
 * ===== 3. Summary statistics =====
-cd "$main/Output/table/0607"
-log using "main table.smcl", replace
+log using "$log/main_table.smcl", replace
 
 local outvars SD_turnout SD_conserv1_p
 local xvars   X_SD2005 IV_SD2005
 local controls aged_share college_share
 
 estpost summarize `outvars' `xvars' `controls' if sample == 1
-esttab using "summary.csv", ///
+esttab using "$table/summary.csv", ///
     title("Summary Statistics") ///
     cells("mean(fmt(3)) sd(fmt(3)) min(fmt(3)) max(fmt(3)) count(fmt(0))") ///
     collabels("Mean" "SD" "Min" "Max" "N") replace
@@ -85,7 +87,7 @@ est store ols1
 xi: reg SD_conserv1_p X_SD2005 if sample == 1, vce(cluster regioncode)
 est store ols2
 
-esttab ols* using "main1.csv", replace ///
+esttab ols* using "$table/main1.csv", replace ///
     mtitles("Turnout" "Conservatism") ///
     mgroups("Panel A: OLS", pattern(1 0)) ///
     stats(N r2, fmt(0 3) labels("Observations" "R-squared")) ///
@@ -102,7 +104,7 @@ xi: xtivreg2 SD_conserv1_p $fixed X_SD2005 if sample == 1, ///
     cluster(regioncode) robust first fe
 est store fixed2
 
-esttab fixed1 fixed2 using "main1.csv", ///
+esttab fixed1 fixed2 using "$table/main1.csv", ///
     append mgroups("Panel B: Fixed Effects", pattern(1 0)) ///
     stats(N r2 cdf widstat arf arfp, fmt(0 3)) ///
     b(%8.3f) se(%8.3f) ///
@@ -119,7 +121,7 @@ xi: xtivreg2 SD_conserv1_p $fixed (X_SD2005 = IV_SD2005) if sample == 1, ///
     cluster(regioncode) robust first fe
 est store m2
 
-esttab m* using "main1.csv", ///
+esttab m* using "$table/main1.csv", ///
     append ///
     mgroups("Panel C: FE-IV", pattern(1 0)) ///
     stats(N r2 cdf widstat arf arfp, fmt(0 3)) ///
@@ -148,7 +150,7 @@ xi: xtivreg2 SD_conserv1_p $fixed $control (X_SD2005 = IV_SD2005) if sample == 1
     cluster(regioncode) robust first fe
 est store m5
 
-esttab m* using "main2.csv", ///
+esttab m* using "$table/main2.csv", ///
     replace ///
     mgroups("Table 2: FE-IV with controls", pattern(1 0)) ///
     stats(N r2 cdf widstat arf arfp, fmt(0 3)) ///
@@ -176,7 +178,7 @@ xi: xtivreg2 SD_conserv1_p $fixed $control (X_SD2005 = IV_SD2005) if sample == 1
     cluster(regioncode) robust first fe
 est store m4
 
-esttab m* using "hetero.csv", ///
+esttab m* using "$table/hetero.csv", ///
     replace ///
     mgroups("Table 3: Heterogeneity by immigrant share", pattern(1 0)) ///
     stats(N r2 cdf widstat arf arfp, fmt(0 3)) ///
@@ -203,7 +205,7 @@ xi: xtivreg2 SD_conserv1_p $fixed $control (X_SD2005 = IV_SD2005) if sample == 1
     cluster(regioncode) robust first fe
 est store m5
 
-esttab m* using "hetero.csv", ///
+esttab m* using "$table/hetero.csv", ///
     append ///
     mgroups("Table 3: Heterogeneity by manufacturing share", pattern(1 0)) ///
     stats(N r2 cdf widstat arf arfp, fmt(0 3)) ///

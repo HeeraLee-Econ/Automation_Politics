@@ -5,8 +5,8 @@
 *          shares) and produce Figure: 2005 employment share comparison
 *          Korea vs. Singapore, plus correlation table
 * Input  : Data interim/COE_empl_control.dta, Data cleaned/sgp_empl_long.dta
-* Output : Figure: Output/figure/0607/emp_share_2005_korea_sg.pdf,
-*          Table: Output/figure/0607/emp_share_2005_table.xlsx
+* Output : Figure: Output/Figure/emp_share_2005_korea_sg.pdf,
+*          Table: Output/Table/emp_share_2005_table.xlsx
 * Author : Heera Lee
 * Updated: 2026-11-29
 ***********************************************************************
@@ -15,9 +15,11 @@ clear all
 * ===== Set project root path =====
 * Update this to your project directory before running
 global main "/ENTER_YOUR_PROJECT_PATH"
-global data "${main}/Data cleaned"
+global data    "${main}/Data cleaned"
 global interim "${main}/Data interim"
-global output "${main}/Output"
+global table   "${main}/Output/Table"
+global figure  "${main}/Output/Figure"
+global log     "${main}/Output/Log"
 
 * ===== 1. Build industry-level employment share panel =====
 use "$interim/COE_empl_control.dta", clear
@@ -76,7 +78,7 @@ preserve
         bargap(30) ///
         ysize(10) xsize(7) ///
         name(emp_share_2005, replace)
-    graph export "$output/figure/0607/emp_share_2005_korea_sg.pdf", ///
+    graph export "$figure/emp_share_2005_korea_sg.pdf", ///
         replace name(emp_share_2005)
 
     * Append correlation row to export as Excel table
@@ -95,6 +97,6 @@ preserve
     replace sg_share = "(p value = " + string(`p', "%9.4f") + ")" in `nobs'
 
     export excel industry_label kr_share sg_share ///
-        using "$output/figure/0607/emp_share_2005_table.xlsx", ///
+        using "$table/emp_share_2005_table.xlsx", ///
         replace firstrow(variables) sheet("emp_share_2005")
 restore

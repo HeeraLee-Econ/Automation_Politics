@@ -14,9 +14,12 @@ clear all
 * ===== Set project root path =====
 * Update this to your project directory before running
 global main "/ENTER_YOUR_PROJECT_PATH"
-global data "${main}/Data cleaned"
+global data    "${main}/Data cleaned"
 global interim "${main}/Data interim"
-global final "${main}/Data final"
+global final   "${main}/Data final"
+global table   "${main}/Output/Table"
+global figure  "${main}/Output/Figure"
+global log     "${main}/Output/Log"
 
 * ===== 1. Load data and define globals =====
 use "$final/Final_president.dta"
@@ -34,8 +37,7 @@ foreach v in SD_conserv1_p SD_conserv2_p SD_turnout {
     label variable pre_`v' "Pre-trend `v': prior-cohort SD value"
 }
 
-cd "$main/Output/table/0607"
-log using "robust.smcl", replace
+log using "$log/robust.smcl", replace
 
 gen sample = (year >= 2007 & year <= 2017)
 
@@ -54,7 +56,7 @@ est store fir2
 xtreg X_SD2005 IV_SD2005 $fixed $control if sample == 1, cluster(regioncode) fe
 est store fir3
 
-esttab fir* using "valid_first.csv", replace ///
+esttab fir* using "$table/valid_first.csv", replace ///
     mtitles("(1)" "(2)" "(3)") ///
     mgroups("First-stage: robot exposure on shift-share IV", pattern(1 0)) ///
     stats(N F r2, fmt(0 3) labels("Observations" "F-statistics" "R-squared")) ///
@@ -78,7 +80,7 @@ est store m3
 reg pre_SD_conserv1_p IV_SD2005 $control if year == 2007, cluster(regioncode)
 est store m4
 
-esttab m* using "valid_pretrend.csv", replace ///
+esttab m* using "$table/valid_pretrend.csv", replace ///
     mtitles("(1)" "(2)" "(3)" "(4)") ///
     mgroups("Pre-trend test: instrument on prior-period outcome change", pattern(1 0)) ///
     stats(N F r2, fmt(0 3) labels("Observations" "F-statistics" "R-squared")) ///
@@ -107,7 +109,7 @@ xi: xtivreg2 SD_conserv1_p $fixed $control $additional pre_SD_conserv1_p (X_SD20
     cluster(regioncode) robust first fe
 est store m4
 
-esttab m* using "robust_addtional.csv", replace ///
+esttab m* using "$table/robust_addtional.csv", replace ///
     mtitles("(1)" "(2)" "(3)" "(4)") ///
     mgroups("Table A3: Robustness — additional controls", pattern(1 0)) ///
     stats(N r2 cdf widstat arf arfp, fmt(0 3)) ///

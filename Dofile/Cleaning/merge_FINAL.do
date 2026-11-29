@@ -46,11 +46,6 @@ use "$data/X_final.dta", clear
 merge m:1 regioncode year using "$data/Y_final.dta"
 drop _merge
 
-* Manufacturing-only robot exposure variable
-merge m:1 regioncode year using "$data/X_final_mfg.dta"
-tab year if _merge == 1
-drop _merge
-
 merge m:1 regioncode year using "$data/control_clean.dta"
 tab year if _merge == 2
 tab year if _merge == 1

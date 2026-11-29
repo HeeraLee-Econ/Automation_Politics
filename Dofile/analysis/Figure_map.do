@@ -6,7 +6,7 @@
 *          county (si-gun-gu) level using spmap
 * Input  : Data final/Final_president.dta,
 *          Map/korea_map.dta, Map/korea_coord.dta
-* Output : Figure: Output/figure/0607/map_LD_X_0722.pdf,
+* Output : Figure: Output/Figure/map_LD_X_0722.pdf,
 *                  map_manufacturing_2007.pdf, map_m_2007.pdf
 * Author : Heera Lee
 * Updated: 2026-11-29
@@ -16,14 +16,15 @@ clear all
 * ===== Set project root path =====
 * Update this to your project directory before running
 global main "/ENTER_YOUR_PROJECT_PATH"
-global data "${main}/Data cleaned"
+global data    "${main}/Data cleaned"
 global interim "${main}/Data interim"
-global final "${main}/Data final"
-global mapdir "${main}/Map"
-global output "${main}/Output"
+global final   "${main}/Data final"
+global mapdir  "${main}/Data raw/Map"
+global table   "${main}/Output/Table"
+global figure  "${main}/Output/Figure"
+global log     "${main}/Output/Log"
 
 local mapyear 2007
-
 * ===== 1. Build crosswalk: korea_map polygon IDs to panel regioncode =====
 * korea_map.dta has 250 counties; Final_president has 227 (excluding Jeju)
 * Basic rule: regioncode = floor(sigungu_cd / 10)
@@ -32,7 +33,7 @@ use "$final/Final_president.dta", clear
 keep regioncode sido_nm sigungu_nm
 duplicates drop
 tempfile region_codes
-save `region_codes'
+save `region_codes'   
 
 use "$mapdir/korea_map.dta", clear
 rename sigungu_nm sigungu_nm_map
@@ -64,7 +65,7 @@ joinby regioncode using "$final/Final_president.dta", unmatched(master) _merge(_
 replace year = `mapyear' if _mj == 1
 drop _mj
 
-cd "$output/figure/0607"
+cd "$figure"
 
 * ===== 3. Prepare spmap coordinate file =====
 * Rename columns to spmap convention (_ID, _X, _Y)
@@ -98,11 +99,4 @@ preserve
         legend(position(5) size(*0.8)) ///
         title("", size(medium))
     graph export "map_manufacturing_2007.pdf", replace
-
-    * Conservative vote share (2007 presidential election)
-    spmap conserv1_p using "`coord'", id(id) ///
-        fcolor(Blues) clmethod(quantile) clnumber(5) ///
-        legend(position(5) size(*0.8)) ///
-        title("", size(medium))
-    graph export "map_m_2007.pdf", replace
 restore

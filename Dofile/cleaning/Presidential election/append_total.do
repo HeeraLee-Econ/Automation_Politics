@@ -50,7 +50,7 @@ tab year  // 229 counties
 
 isid regioncode year
 
-save "$interim/대선_개표/president_append.dta", replace
+save "$interim/PresiE/president_append.dta", replace
 
 * ===== 3. Compute turnout =====
 gen turnout = 투표수 / 선거인수  // 1 - turnout = abstention rate

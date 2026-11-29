@@ -5,7 +5,7 @@
 *          results (1997, 15th election) from NEC Excel files;
 *          standardize to 2022 county boundaries; output county-level
 *          vote counts
-* Input  : Data raw/President_raw/1997/ (NEC Excel files by province)
+* Input  : Data raw/PresiE/1997/ (NEC Excel files by province)
 * Output : Data cleaned/1997president_clean.dta
 * Author : Heera Lee
 * Updated: 2026-11-30
@@ -18,8 +18,8 @@ global interim "${main}/Data interim"
 
 local yr   1997
 local elec 15
-local in   "$main/Data raw/President_raw/`yr'"
-local out  "$interim/대선_개표/`yr'"
+local in   "$main/Data raw/PresiE/`yr'"
+local out  "$interim/PresiE/`yr'"
 
 **********************************************************************
 * STEP 1: Import Excel files by province (NEC source)

@@ -11,7 +11,7 @@
 *   2. Create empty subfolders if they do not exist:
 *        Data cleaned/   Data interim/   Data final/   Output/
 *        Data interim/IFR/   Data interim/DOS/   Data interim/UNIDO/
-*        Data interim/대선_개표/
+*        Data interim/PresiE/
 *   3. TODO: a script to build X_final_mfg.dta is missing.
 *      merge_FINAL.do (Step 19) will fail on that merge.
 *      See issue note below.
@@ -20,7 +20,7 @@ clear all
 set more off
 
 * ===== Set project root path (edit this line only) =====
-global main "/ENTER_YOUR_PROJECT_PATH"
+global main "ENTERYOURPATH"
 
 ***********************************************************************
 * STEP 1–5  Robot exposure (X) and shift-share instrument

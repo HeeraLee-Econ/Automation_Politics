@@ -89,27 +89,3 @@ rename final_opstockSG rb_sg
 reshape wide rb_kr rb_sg, i(newindcode newind) j(year)
 save "$interim/IFR/IFR_wide.dta", replace
 save "$data/IFR_robot.dta", replace
-
-* ===== 8. Manufacturing-only version (newindcode 107–119) =====
-* Unclassified robots are NOT reallocated in this version
-use "$prof_raw/IFR2023_industry.dta", clear
-    merge m:1 industry using "$prof_raw/RobotInd.dta"
-    drop _merge
-    compress
-    destring newindcode, replace
-    drop delivered
-
-    keep if country == "Singapore" | country == "Rep. of Korea"
-    keep if year >= 2005
-
-    keep if (newindcode >= 107 & newindcode <= 119)  // manufacturing industries only
-
-    drop country industrycode industry
-    reshape wide op_stock, i(year newindcode newind) j(countrycode) string
-    save "$interim/IFR/IFR_long_mfg.dta", replace
-
-    rename op_stockKR rb_kr_manu
-    rename op_stockSG rb_sg_manu
-    reshape wide rb_kr_manu rb_sg_manu, i(newindcode newind) j(year)
-    save "$interim/IFR/IFR_wide_mfg.dta", replace
-    save "$data/IFR_robot_mfg.dta", replace
