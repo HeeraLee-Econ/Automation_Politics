@@ -92,6 +92,7 @@ preserve
         legend(position(5) size(*0.8)) ///
         title("", size(medium))
     graph export "map_LD_X_0722.pdf", replace
+	graph export "map_LD_X_0722.png", replace
 
     * Manufacturing share (2007 baseline)
     spmap manu_share using "`coord'", id(id) ///
@@ -99,4 +100,5 @@ preserve
         legend(position(5) size(*0.8)) ///
         title("", size(medium))
     graph export "map_manufacturing_2007.pdf", replace
+	graph export "map_manufacturing_2007.png", replace
 restore
