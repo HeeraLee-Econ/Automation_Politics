@@ -4,8 +4,7 @@ Heera Lee
 
 Replication code for:
 
-> **Automation and Political Behavior** 
-> [[PDF]](https://heeralee-econ.github.io/WorkingPaper/Automation_and_Political_Behavior.pdf)
+> **[[this paper]](https://heeralee-econ.github.io/WorkingPaper/Automation_and_Political_Behavior.pdf)** 
 
 ---
 
@@ -118,6 +117,8 @@ markets. *Journal of Political Economy*, 128(6), 2188–2244.
 Autor, D., Dorn, D., Hanson, G., & Majlesi, K. (2020). Importing political
 polarization? The electoral consequences of rising trade exposure.
 *American Economic Review*, 110(10), 3139–3183.
+
+Kim, H. (2024). The impact of robots on labor demand: evidence from job vacancy data in South Korea: H. Kim. *Empirical Economics*, 67(3), 1185-1209.
 
 ---
 ## Contact
