@@ -1,10 +1,8 @@
 # Automation and Political Behavior
 
-Heera Lee 
+by Heera Lee 
 
-Replication code for:
-
-> **[[this paper]](https://heeralee-econ.github.io/WorkingPaper/Automation_and_Political_Behavior.pdf)** 
+> Replication code for **[[this paper]](https://heeralee-econ.github.io/WorkingPaper/Automation_and_Political_Behavior.pdf)** 
 
 ---
 
