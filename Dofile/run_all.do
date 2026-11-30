@@ -12,9 +12,6 @@
 *        Data cleaned/   Data interim/   Data final/   Output/
 *        Data interim/IFR/   Data interim/DOS/   Data interim/UNIDO/
 *        Data interim/PresiE/
-*   3. TODO: a script to build X_final_mfg.dta is missing.
-*      merge_FINAL.do (Step 19) will fail on that merge.
-*      See issue note below.
 ***********************************************************************
 clear all
 set more off
@@ -121,10 +118,6 @@ do "$main/Dofile/Cleaning/Control/clean_netmigra.do"
 ***********************************************************************
 * STEP 20  Final merge
 *          Needs: Steps 6, 15, 16–19
-*          TODO: also needs X_final_mfg.dta — no script currently
-*          produces this file; merge_FINAL will error at that step.
-*          Build X_final_mfg.do (manufacturing analog of merge_robotemp)
-*          before running this step.
 ***********************************************************************
 
 * Step 20. Merge X, Y, controls into final analysis dataset
@@ -137,10 +130,10 @@ do "$main/Dofile/Cleaning/merge_FINAL.do"
 *             figure_industry also needs Steps 1, 5
 ***********************************************************************
 
-* Step 21. Main regression tables (Table 2–5 in paper)
+* Step 21. Main IV regression tables
 do "$main/Dofile/Analysis/main table.do"
 
-* Step 22. Robustness checks (Table 6 in paper)
+* Step 22. Robustness tables
 do "$main/Dofile/Analysis/robust.do"
 
 * Step 23. Industry-level robot exposure figure

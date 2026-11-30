@@ -1,8 +1,10 @@
 # Automation and Political Behavior
 
+Heera Lee 
+
 Replication code for:
 
-> **Automation and Political Behavior** (Heera Lee, working paper, 2026)
+> **Automation and Political Behavior** 
 > [[PDF]](https://heeralee-econ.github.io/WorkingPaper/Automation_and_Political_Behavior.pdf)
 
 ---
@@ -22,6 +24,7 @@ This repository replicates all tables and figures in the paper. The paper studie
 ```
 MASTER_thesis/
 ├── Dofile/
+│   ├── run_all.do                   # Master script: runs all steps in order
 │   ├── Cleaning/
 │   │   ├── Presidential election/   # NEC election data → Y_final.dta
 │   │   │   ├── 1992preappend.do
@@ -47,8 +50,8 @@ MASTER_thesis/
 │   │   ├── crosswalk_region.do      # County code crosswalk
 │   │   └── merge_FINAL.do          # Final panel merge → Final_president.dta
 │   └── Analysis/
-│       ├── main table.do            # Tables 1–3
-│       ├── robust.do                # Tables A1–A3
+│       ├── main table.do            # Main IV regression tables
+│       ├── robust.do                # Robustness tables
 │       ├── figure_industry.do       # Figure: industry employment shares
 │       └── figure_map.do            # Figure: choropleth maps
 ├── Data raw/        (not included; see Data availability below)
@@ -61,69 +64,33 @@ MASTER_thesis/
 
 ## Run order
 
-Run scripts in the following order. All scripts require `global main` to be set to your project directory (defined at the top of each file).
+The master script runs everything in the correct order:
 
-**Step 1 — County code crosswalk**
-```
-Dofile/Cleaning/crosswalk_region.do
-```
-
-**Step 2 — Outcome variable (Y)**
-```
-Dofile/Cleaning/Presidential election/1992preappend.do
-Dofile/Cleaning/Presidential election/1997preappend.do
-Dofile/Cleaning/Presidential election/2002preappend.do
-Dofile/Cleaning/Presidential election/2007preappend.do
-Dofile/Cleaning/Presidential election/2012preappend.do
-Dofile/Cleaning/Presidential election/2017preappend.do
-Dofile/Cleaning/Presidential election/2022preappend.do
-Dofile/Cleaning/Presidential election/append_total.do
+```stata
+do "Dofile/run_all.do"   // Steps 1–9 below
 ```
 
-**Step 3 — Treatment and instrument (X)**
-```
-Dofile/Cleaning/Robot/clean_IFR.do
-Dofile/Cleaning/Robot/clean_COE.do
-Dofile/Cleaning/Robot/clean_sgp_DOS.do
-Dofile/Cleaning/Robot/clean_sgp_UNIDO.do
-Dofile/Cleaning/Robot/append_sgp_emp.do
-Dofile/Cleaning/Robot/merge_robotemp.do
-```
+For step-by-step execution:
 
-**Step 4 — Control variables**
-```
-Dofile/Cleaning/Control/clean_demoshare.do
-Dofile/Cleaning/Control/clean_immi.do
-Dofile/Cleaning/Control/clean_manu.do
-Dofile/Cleaning/Control/clean_netmigra.do
-```
+| Step | Script | Purpose |
+|------|--------|---------|
+| 1a | `Cleaning/Robot/clean_COE.do` | Korean establishment employment by county and industry (COE) |
+| 1b | `Cleaning/Robot/clean_IFR.do` | IFR robot stocks and industry crosswalk |
+| 1c | `Cleaning/Robot/clean_sgp_UNIDO.do` | Singapore manufacturing employment (UNIDO) |
+| 1d | `Cleaning/Robot/clean_sgp_DOS.do` | Singapore employment, all industries (DOS) |
+| 1e | `Cleaning/Robot/append_sgp_emp.do` | Append Singapore employment sources |
+| 1f | `Cleaning/Robot/merge_robotemp.do` | Construct robot exposure and shift-share instrument |
+| 2 | `Cleaning/crosswalk_region.do` | County code crosswalk |
+| 3a | `Cleaning/Presidential election/*preappend.do` | Clean each presidential election, 1992–2022 |
+| 3b | `Cleaning/Presidential election/append_total.do` | Append elections; construct turnout and conservative two-party vote share |
+| 4 | `Cleaning/Control/clean_*.do` | Control variables (demographic shares, immigrant share, manufacturing share, net migration) |
+| 5 | `Cleaning/merge_FINAL.do` | Merge X, Y, and controls; build final analysis dataset |
+| 6 | `Analysis/main table.do` | Main IV regression tables |
+| 7 | `Analysis/robust.do` | Robustness tables |
+| 8 | `Analysis/figure_industry.do` | Industry-level robot exposure figure |
+| 9 | `Analysis/figure_map.do` | Choropleth maps |
 
-**Step 5 — Final panel merge**
-```
-Dofile/Cleaning/merge_FINAL.do
-```
-
-**Step 6 — Analysis**
-```
-Dofile/Analysis/main table.do        # Tables 1–3
-Dofile/Analysis/robust.do            # Tables A1–A3
-Dofile/Analysis/figure_industry.do   # Industry employment share figure
-Dofile/Analysis/figure_map.do        # Map figures
-```
-
----
-
-## Software and packages
-
-- **Stata** 17 or later
-- Required packages (install with `ssc install` if missing):
-  - `ivreg2` — IV regression
-  - `xtivreg2` — panel IV regression with FE
-  - `ranktest` — Kleibergen-Paap rank statistic
-  - `weakivtest` — weak instrument tests including Anderson-Rubin
-  - `esttab` / `estout` — table export
-  - `spmap` — choropleth maps
-  - `shp2dta` — shapefile import
+Before running, set `global main` in `run_all.do` to your local project directory.
 
 ---
 
@@ -143,6 +110,15 @@ The following raw data sources are used. Raw data files are **not included** in 
 | Immigration | Foreign resident stock by county | [Statistics Korea (KOSIS)](https://kosis.kr) |
 
 ---
+## Reference
 
+Acemoglu, D., & Restrepo, P. (2020). Robots and jobs: Evidence from US labor
+markets. *Journal of Political Economy*, 128(6), 2188–2244.
+
+Autor, D., Dorn, D., Hanson, G., & Majlesi, K. (2020). Importing political
+polarization? The electoral consequences of rising trade exposure.
+*American Economic Review*, 110(10), 3139–3183.
+
+---
 ## Contact
 heera1908[at]g.skku.edu
