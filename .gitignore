@@ -3,8 +3,6 @@
 !Rscript/
 !README.md
 !.gitignore
-!.claude/
-.claude/settings.local.json
 Dofile/*.log
 Dofile/*.smcl
 .DS_Store
