@@ -107,7 +107,7 @@ The following raw data sources are used. Raw data files are **not included** in 
 | Immigration | Foreign resident stock by county | [Statistics Korea (KOSIS)](https://kosis.kr) |
 
 ---
-## Reference
+## References
 
 Acemoglu, D., & Restrepo, P. (2020). Robots and jobs: Evidence from US labor
 markets. *Journal of Political Economy*, 128(6), 2188–2244.
